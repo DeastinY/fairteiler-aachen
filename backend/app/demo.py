@@ -143,3 +143,58 @@ def populate(session: Session, now: dt.datetime | None = None, seed_value: int =
 
     session.flush()
     return created
+
+
+TRICKLE_MIN_SECONDS = 3 * 60
+TRICKLE_MAX_SECONDS = 9 * 60
+
+
+def trickle(session: Session, rng: random.Random, now: dt.datetime | None = None) -> Report | None:
+    """One new fake report (no push) plus a few page views, so a running demo
+    keeps looking used: the newest report always reads "x min ago"."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    rows = seed.all_fairteiler(session)
+    if not rows:
+        return None
+    # the first few on the list are the busy ones
+    weights = [3 if i < 4 else 1 for i in range(len(rows))]
+    row = rng.choices(rows, weights=weights)[0]
+    kind = rng.choices([BROUGHT, TAKEN, EMPTY], weights=[11, 7, 2])[0]
+    report = Report(
+        fairteiler_id=row.id,
+        type=kind,
+        tags=_tags(rng) if kind == BROUGHT else [],
+        device_hash=_device(rng),
+        created_at=now.astimezone(dt.timezone.utc).replace(tzinfo=None),
+    )
+    session.add(report)
+    from app import usage
+
+    for _ in range(rng.randrange(2, 9)):
+        usage.count(session, "list_views")
+    for _ in range(rng.randrange(1, 5)):
+        usage.count(session, "detail_views")
+    session.flush()
+    return report
+
+
+def start_trickle(session_factory, seed_value: int = 7) -> None:
+    """Background thread for demo mode only; dies with the process."""
+    import threading
+    import time
+
+    rng = random.Random(seed_value)
+
+    def loop() -> None:
+        while True:
+            time.sleep(rng.uniform(TRICKLE_MIN_SECONDS, TRICKLE_MAX_SECONDS))
+            try:
+                with session_factory() as session:
+                    trickle(session, rng)
+                    session.commit()
+            except Exception:  # noqa: BLE001 — a demo nicety must never crash the API
+                import logging
+
+                logging.getLogger(__name__).exception("demo trickle failed")
+
+    threading.Thread(target=loop, name="demo-trickle", daemon=True).start()

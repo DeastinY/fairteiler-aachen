@@ -55,6 +55,9 @@ app = create_app(
     demo=DEMO,
 )
 
+if DEMO:  # a new fake report every few minutes keeps the demo looking used
+    demo.start_trickle(session_factory)
+
 if __name__ == "__main__":
     import uvicorn
 

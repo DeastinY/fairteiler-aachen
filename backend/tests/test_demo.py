@@ -91,3 +91,22 @@ def test_demo_db_url_never_equals_real(monkeypatch):
     assert demo.db_url(real) == "sqlite:////home/x/fairteiler/data/fairteiler-demo.db"
     monkeypatch.setenv("FAIRTEILER_DEMO", "1")
     assert demo.enabled()
+
+
+def test_trickle_adds_a_fresh_report_without_push(engine, session_factory, monkeypatch):
+    import random
+
+    sent = []
+    monkeypatch.setattr(push, "_send_webpush", lambda *a, **k: sent.append(a))
+    client = _demo_client(engine, session_factory)
+    before = client.get("/api/stats").json()
+    now = dt.datetime.now(dt.timezone.utc)
+    with session_factory() as session:
+        report = demo.trickle(session, random.Random(1), now=now)
+        session.commit()
+    assert report is not None
+    assert report.created_at == now.replace(tzinfo=None)
+    after = client.get("/api/stats").json()
+    assert after["reports7d"] == before["reports7d"] + 1
+    assert after["usage14d"][-1]["listViews"] > before["usage14d"][-1]["listViews"]
+    assert sent == []
