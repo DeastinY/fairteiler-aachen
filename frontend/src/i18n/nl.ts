@@ -9,6 +9,8 @@ const nl: Messages = {
   'common.close': 'Sluiten',
   'common.offline': 'Offline – laatst bekende stand',
   'common.noFilterMatch': 'Geen Fairteiler past bij de gekozen filters.',
+  'demo.tag': 'DEMO',
+  'demo.text': 'Demoversie – alle meldingen en cijfers zijn verzonnen. Meldingen staan uit.',
 
   'common.listSeparator': ', ',
 

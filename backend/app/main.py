@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app import (
     baskets as baskets_mod,
     crud,
+    demo as demo_mod,
     hours as hours_mod,
     maintenance,
     photos as photos_mod,
@@ -65,8 +66,14 @@ class PushSubscriptionIn(BaseModel):
 
 
 def create_app(
-    *, engine, session_factory, push_settings: PushSettings | None = None
+    *,
+    engine,
+    session_factory,
+    push_settings: PushSettings | None = None,
+    demo: bool = False,
 ) -> FastAPI:
+    """demo=True keeps the push UI working (subscriptions are stored) but
+    never sends a notification, and flags demo mode in /api/health."""
     import os
 
     app = FastAPI(title="Fairteiler Aachen API")
@@ -137,7 +144,7 @@ def create_app(
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok"}
+        return {"status": "ok", "demo": demo}
 
     @app.get("/api/push/config")
     def push_config():
@@ -181,7 +188,9 @@ def create_app(
 
     @app.get("/api/baskets")
     def baskets(session: Session = Depends(get_session)):
-        return baskets_mod.get_baskets(session=session, push_settings=push_settings)
+        return baskets_mod.get_baskets(
+            session=session, push_settings=None if demo else push_settings
+        )
 
     @app.get("/api/stats")
     def stats(session: Session = Depends(get_session)):
@@ -206,7 +215,11 @@ def create_app(
             "fairteilerTotal": len(rows),
             "withFood": with_food,
             "reports7d": reports_7d,
-            "pushSubscriptions": session.query(PushSubscription).count(),
+            "pushSubscriptions": (
+                demo_mod.DEMO_PUSH_SUBSCRIPTIONS
+                if demo
+                else session.query(PushSubscription).count()
+            ),
             "usage14d": usage.public_series(session, report_counts),
         }
 
@@ -290,7 +303,11 @@ def create_app(
             tags=body.tags,
             device_hash=device_hash,
         )
-        if push_settings is not None and report.type in ("brought", "empty"):
+        if (
+            push_settings is not None
+            and not demo
+            and report.type in ("brought", "empty")
+        ):
             fairteiler = session.get(Fairteiler, fairteiler_id)
             push.notify_report(session, fairteiler, report, push_settings)
         return {

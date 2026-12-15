@@ -9,6 +9,8 @@ const fr: Messages = {
   'common.close': 'Fermer',
   'common.offline': 'Hors ligne – dernier état connu',
   'common.noFilterMatch': 'Aucun Fairteiler ne correspond aux filtres choisis.',
+  'demo.tag': 'DÉMO',
+  'demo.text': 'Version de démonstration – tous les signalements et chiffres sont fictifs. Les notifications sont désactivées.',
 
   'common.listSeparator': ', ',
 

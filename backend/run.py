@@ -11,6 +11,12 @@ from app.seed import load_seed
 BASE = pathlib.Path(__file__).resolve().parent
 DB_URL = os.environ.get("FAIRTEILER_DB", f"sqlite:///{BASE / 'fairteiler.db'}")
 
+from app import demo  # noqa: E402
+
+DEMO = demo.enabled()
+if DEMO:  # separate database: real reports are never touched in demo mode
+    DB_URL = demo.db_url(DB_URL)
+
 
 def push_settings_from_env() -> PushSettings | None:
     private = os.environ.get("VAPID_PRIVATE_KEY")
@@ -38,12 +44,15 @@ migrate(engine)
 session_factory = make_session_factory(engine)
 with session_factory() as session:
     load_seed(session, BASE / "seed" / "fairteiler.json")
+    if DEMO:
+        demo.populate(session)
     session.commit()
 
 app = create_app(
     engine=engine,
     session_factory=session_factory,
     push_settings=push_settings_from_env(),
+    demo=DEMO,
 )
 
 if __name__ == "__main__":

@@ -9,6 +9,8 @@ const en: Messages = {
   'common.close': 'Close',
   'common.offline': 'Offline – last known state',
   'common.noFilterMatch': 'No Fairteiler match the selected filters.',
+  'demo.tag': 'DEMO',
+  'demo.text': 'Demo version – all reports and numbers are made up. Notifications are off.',
 
   'common.listSeparator': ', ',
 

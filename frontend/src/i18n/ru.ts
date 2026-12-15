@@ -9,6 +9,8 @@ const ru: Messages = {
   'common.close': 'Закрыть',
   'common.offline': 'Офлайн – последнее известное состояние',
   'common.noFilterMatch': 'Ни один Fairteiler не подходит под выбранные фильтры.',
+  'demo.tag': 'ДЕМО',
+  'demo.text': 'Демоверсия – все сообщения и цифры вымышлены. Уведомления отключены.',
 
   'common.listSeparator': ', ',
 

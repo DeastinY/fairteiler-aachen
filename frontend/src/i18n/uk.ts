@@ -9,6 +9,8 @@ const uk: Messages = {
   'common.close': 'Закрити',
   'common.offline': 'Офлайн – останній відомий стан',
   'common.noFilterMatch': 'Жоден Fairteiler не відповідає вибраним фільтрам.',
+  'demo.tag': 'ДЕМО',
+  'demo.text': 'Демоверсія – усі повідомлення та цифри вигадані. Сповіщення вимкнено.',
 
   'common.listSeparator': ', ',
 

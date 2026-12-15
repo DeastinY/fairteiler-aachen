@@ -7,6 +7,7 @@
   .venv/bin/python manage.py unblock DEVICE_HASH
   .venv/bin/python manage.py blocked
   .venv/bin/python manage.py prune            # per Datenschutz: 90 Tage
+  FAIRTEILER_DEMO=1 .venv/bin/python manage.py demo-reset   # fresh fake data
 """
 
 import argparse
@@ -23,6 +24,11 @@ from app.models import BlockedDevice, Report
 
 BASE = pathlib.Path(__file__).resolve().parent
 DB_URL = os.environ.get("FAIRTEILER_DB", f"sqlite:///{BASE / 'fairteiler.db'}")
+
+from app import demo  # noqa: E402
+
+if demo.enabled():  # operate on the demo database, never the real one
+    DB_URL = demo.db_url(DB_URL)
 
 
 def main() -> int:
@@ -45,6 +51,7 @@ def main() -> int:
 
     sub.add_parser("blocked")
     sub.add_parser("prune")
+    sub.add_parser("demo-reset")
 
     p_usage = sub.add_parser("usage")
     p_usage.add_argument("--days", type=int, default=14)
@@ -89,6 +96,12 @@ def main() -> int:
         elif args.cmd == "prune":
             count = maintenance.prune_reports(session)
             print(f"pruned {count} reports older than {maintenance.RETENTION_DAYS} days")
+        elif args.cmd == "demo-reset":
+            if not demo.enabled():
+                print("refusing: set FAIRTEILER_DEMO=1 (protects the real database)", file=sys.stderr)
+                return 1
+            count = demo.populate(session)
+            print(f"demo database {DB_URL}: {count} fake reports")
         elif args.cmd == "usage":
             from app import usage as usage_mod
 

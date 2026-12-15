@@ -9,6 +9,8 @@ const pl: Messages = {
   'common.close': 'Zamknij',
   'common.offline': 'Offline – ostatni znany stan',
   'common.noFilterMatch': 'Żaden Fairteiler nie pasuje do wybranych filtrów.',
+  'demo.tag': 'DEMO',
+  'demo.text': 'Wersja demonstracyjna – wszystkie zgłoszenia i liczby są zmyślone. Powiadomienia są wyłączone.',
 
   'common.listSeparator': ', ',
 

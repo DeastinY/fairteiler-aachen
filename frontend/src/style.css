@@ -169,6 +169,20 @@ button {
 
 /* ---------- app shell ---------- */
 
+/* demo mode: the banner sits on top, everything absolutely placed in a view
+   is anchored below it, and the full-screen map shrinks by its height */
+:root {
+  --demo-h: 0px;
+}
+
+:root.demo-mode {
+  --demo-h: calc(52px + env(safe-area-inset-top));
+}
+
+:root.demo-mode main {
+  position: relative;
+}
+
 #app {
   margin: 0 auto;
   width: 100%;

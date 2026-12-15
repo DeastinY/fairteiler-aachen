@@ -78,3 +78,21 @@ repo on the server, installs backend deps, restarts the service.)
   Datenschutzerklärung already states it exists.
 - Uberspace keeps no per-user Apache access logs by default; don't enable
   them (matches the Datenschutzerklärung).
+
+## Demo mode (for presentations)
+
+Runs the app on a separate database (`fairteiler-demo.db` beside the real
+one) filled with fake reports and usage numbers, sends **no** push
+notifications, and shows a red demo banner. Real data is not touched.
+
+```bash
+mkdir -p ~/.config/systemd/user/fairteiler-api.service.d
+printf '[Service]\nEnvironment=FAIRTEILER_DEMO=1\n' \
+  > ~/.config/systemd/user/fairteiler-api.service.d/demo.conf
+systemctl --user daemon-reload && systemctl --user restart fairteiler-api
+```
+
+Every restart regenerates the fake data relative to "now" — restart right
+before presenting. Back to normal: delete `demo.conf`, `daemon-reload`,
+restart. Reports people submit during the demo land in the demo database
+and are thrown away at the next restart.

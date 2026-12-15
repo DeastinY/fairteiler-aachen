@@ -9,6 +9,8 @@ const tr: Messages = {
   'common.close': 'Kapat',
   'common.offline': 'Çevrimdışı – bilinen son durum',
   'common.noFilterMatch': 'Seçilen filtrelere uyan Fairteiler yok.',
+  'demo.tag': 'DEMO',
+  'demo.text': 'Demo sürümü – tüm bildirimler ve sayılar uydurmadır. Anlık bildirimler kapalı.',
 
   'common.listSeparator': ', ',
 

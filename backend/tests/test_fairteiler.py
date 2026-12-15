@@ -4,7 +4,7 @@
 def test_health(client):
     resp = client.get("/api/health")
     assert resp.status_code == 200
-    assert resp.json() == {"status": "ok"}
+    assert resp.json() == {"status": "ok", "demo": False}
 
 
 def test_list_contains_physical_fairteiler_only(client):

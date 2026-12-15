@@ -13,6 +13,8 @@ const de = {
   'common.close': 'Schließen',
   'common.offline': 'Offline – letzter bekannter Stand',
   'common.noFilterMatch': 'Keine Fairteiler entsprechen den gewählten Filtern.',
+  'demo.tag': 'DEMO',
+  'demo.text': 'Vorführversion – alle Meldungen und Zahlen sind erfunden. Benachrichtigungen sind aus.',
 
   // bottom navigation
   'common.listSeparator': ', ',

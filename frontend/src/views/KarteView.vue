@@ -672,8 +672,8 @@ function useLocation() {
 .page {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
-  min-height: 100dvh;
+  height: calc(100dvh - var(--demo-h));
+  min-height: calc(100dvh - var(--demo-h));
   padding-bottom: 0;
   overflow: hidden;
 }
