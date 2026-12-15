@@ -11,7 +11,10 @@ npm run test
 npm run build
 
 echo "== sync frontend -> ~/www/html =="
-rsync -az --delete --exclude '.htaccess' dist/ "$UBERSPACE":www/html/
+# ~/www/html also serves other pages (see `uberspace web backend list`):
+# keep --delete away from them
+rsync -az --delete --exclude '.htaccess' \
+  --exclude '/feedback/' --exclude '/feedback-hpc/' dist/ "$UBERSPACE":www/html/
 
 echo "== update backend (repo is private: push over SSH, no GitHub on the server) =="
 cd "$ROOT"
