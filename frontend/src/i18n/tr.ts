@@ -11,6 +11,9 @@ const tr: Messages = {
   'common.noFilterMatch': 'Seçilen filtrelere uyan Fairteiler yok.',
   'demo.tag': 'DEMO',
   'demo.text': 'Demo sürümü – tüm bildirimler ve sayılar uydurmadır. Anlık bildirimler kapalı.',
+  'beta.badge': 'Yakında',
+  'beta.notYet': 'Henüz dahil değil (beta)',
+  'beta.note': 'Beta aşaması: Şu anda yalnızca “UNVERPACKT” Fairteiler\'i dahil. Diğer Fairteiler\'ler yakında eklenecek.',
 
   'common.listSeparator': ', ',
 

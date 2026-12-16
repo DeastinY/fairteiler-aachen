@@ -11,6 +11,9 @@ const ru: Messages = {
   'common.noFilterMatch': 'Ни один Fairteiler не подходит под выбранные фильтры.',
   'demo.tag': 'ДЕМО',
   'demo.text': 'Демоверсия – все сообщения и цифры вымышлены. Уведомления отключены.',
+  'beta.badge': 'Скоро',
+  'beta.notYet': 'Пока не подключён (бета)',
+  'beta.note': 'Бета-версия: сейчас подключён только Fairteiler «UNVERPACKT». Остальные Fairteiler появятся в ближайшее время.',
 
   'common.listSeparator': ', ',
 

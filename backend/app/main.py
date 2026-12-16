@@ -71,12 +71,17 @@ def create_app(
     session_factory,
     push_settings: PushSettings | None = None,
     demo: bool = False,
+    beta_ids: set[int] | None = None,
 ) -> FastAPI:
     """demo=True keeps the push UI working (subscriptions are stored) but
     never sends a notification, and flags demo mode in /api/health."""
     import os
 
     app = FastAPI(title="Fairteiler Aachen API")
+
+    def is_available(fairteiler_id: int) -> bool:
+        """Beta phase: only allow-listed Fairteiler take part (None = all)."""
+        return beta_ids is None or fairteiler_id in beta_ids
     app.add_middleware(
         CORSMiddleware,
         # same-origin deploys need no CORS; cross-origin (e.g. GitHub Pages)
@@ -103,6 +108,9 @@ def create_app(
     def serialize(
         row: Fairteiler, reports, now, *, with_description=False, access=None
     ) -> dict:
+        available = is_available(row.id)
+        if not available:  # not part of the beta: show no status data at all
+            reports, access = [], []
         accessible, accessible_source = status.derive_accessibility(
             access if access is not None else [], row.accessible, now
         )
@@ -122,6 +130,7 @@ def create_app(
             "status": status.derive_status(reports, now),
             "care": status.derive_care(reports, now),
             "activity7d": status.activity_by_day(reports, now),
+            "available": available,
         }
         if with_description:
             data["description"] = row.description
@@ -195,7 +204,7 @@ def create_app(
     @app.get("/api/stats")
     def stats(session: Session = Depends(get_session)):
         now = dt.datetime.now(dt.timezone.utc)
-        rows = seed.all_fairteiler(session)
+        rows = [r for r in seed.all_fairteiler(session) if is_available(r.id)]
         with_food = 0
         reports_7d = 0
         report_counts: dict[str, int] = {}
@@ -249,8 +258,10 @@ def create_app(
         data = serialize(
             row, reports, now, with_description=True, access=access_reports(session, row.id)
         )
-        data["bestTime"] = status.best_time_of_day(
-            crud.recent_reports(session, row.id, days=90)
+        data["bestTime"] = (
+            status.best_time_of_day(crud.recent_reports(session, row.id, days=90))
+            if data["available"]
+            else None
         )
         return data
 
@@ -278,6 +289,14 @@ def create_app(
         session: Session = Depends(get_session),
     ):
         get_fairteiler_or_404(session, fairteiler_id)
+        if not is_available(fairteiler_id):
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "In der Beta-Phase können nur Meldungen für den Fairteiler "
+                    "„UNVERPACKT“ abgegeben werden."
+                ),
+            )
         device_hash = crud.hash_device(x_device_id)
         if maintenance.is_blocked(session, device_hash):
             raise HTTPException(

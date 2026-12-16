@@ -16,6 +16,7 @@ import {
   type PushConfig,
 } from '../lib/push'
 import { sortFairteiler } from '../lib/sort'
+import { isAvailable } from '../lib/beta'
 import type { FairteilerListItem, Stats } from '../types'
 
 const stats = ref<Stats | null>(null)
@@ -53,7 +54,7 @@ async function load() {
       fetchPushConfig().catch(() => null),
       fetchStats().catch(() => null), // stats are a nicety – fail silently
     ])
-    items.value = sortFairteiler(list)
+    items.value = sortFairteiler(list.filter(isAvailable))
     config.value = pushConfig
     stats.value = statsData
   } catch {

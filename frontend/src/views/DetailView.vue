@@ -24,6 +24,7 @@ import { reportTypeLabel, tagLabel, tagLabels } from '../lib/labels'
 import { navigationUrl } from '../lib/navigation'
 import { formatRelativeTime } from '../lib/relativeTime'
 import { statusMeta } from '../lib/status'
+import { isAvailable } from '../lib/beta'
 import { softBreakSlashes } from '../lib/text'
 import type { FairteilerDetail, Report } from '../types'
 
@@ -34,6 +35,7 @@ const router = useRouter()
 
 const online = useOnline()
 const detail = ref<FairteilerDetail | null>(null)
+const available = computed(() => (detail.value ? isAvailable(detail.value) : true))
 const error = ref<string | null>(null)
 
 const showOffline = computed(() =>
@@ -351,7 +353,7 @@ function goBack() {
       <div class="titleblock">
         <div class="titlerow">
           <h1 class="disp page-title">{{ softBreakSlashes(detail.name) }}</h1>
-          <span class="titlebadges">
+          <span v-if="available" class="titlebadges">
             <CareBadges :care="detail.care" />
             <StatusBadge :state="detail.status.state" />
           </span>
@@ -382,7 +384,13 @@ function goBack() {
         </div>
       </div>
 
-      <section v-if="nudgeVisible" class="card block nudge" data-test="push-nudge">
+      <!-- beta phase: this Fairteiler doesn't take part yet -->
+      <section v-if="!available" class="card block betanotice" data-test="beta-notice">
+        <strong class="betatitle">{{ t('beta.badge') }}</strong>
+        <p>{{ t('beta.note') }}</p>
+      </section>
+
+      <section v-if="available && nudgeVisible" class="card block nudge" data-test="push-nudge">
         <span class="asktext">🔔 {{ t('detail.nudgeAsk') }}</span>
         <div class="askrow">
           <button
@@ -402,7 +410,7 @@ function goBack() {
 
       <!-- accessibility is unknown here: let the community answer it -->
       <section
-        v-if="detail.accessible === null"
+        v-if="available && detail.accessible === null"
         class="card block accessask"
         data-test="access-ask"
       >
@@ -430,7 +438,7 @@ function goBack() {
       </section>
 
       <!-- status card -->
-      <section class="card block" aria-label="Aktueller Status">
+      <section v-if="available" class="card block" aria-label="Aktueller Status">
         <div class="statusrow">
           <span class="dot" :style="{ background: dotColor }"></span>
           <span class="statusline">{{ statusLine }}</span>
@@ -444,7 +452,7 @@ function goBack() {
       </section>
 
       <!-- activity -->
-      <section class="card block" :aria-label="t('detail.activity')">
+      <section v-if="available" class="card block" :aria-label="t('detail.activity')">
         <div class="blockhead">
           <span class="disp blocktitle">{{ t('detail.activity') }}</span>
           <span class="blocknote">{{ t('detail.activityCaption') }}</span>
@@ -532,7 +540,7 @@ function goBack() {
       </p>
 
       <!-- recent reports -->
-      <section class="reports" :aria-label="t('detail.reports')">
+      <section v-if="available" class="reports" :aria-label="t('detail.reports')">
         <h2 class="disp sectiontitle">{{ t('detail.reports') }}</h2>
         <div class="card reportcard">
           <p v-if="detail.reports.length === 0" class="empty">
@@ -592,7 +600,7 @@ function goBack() {
           </svg>
           {{ t('detail.route') }}
         </a>
-        <RouterLink :to="`/melden?fairteiler=${detail.id}`" class="meldenbtn">
+        <RouterLink v-if="available" :to="`/melden?fairteiler=${detail.id}`" class="meldenbtn">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fdfcf8" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
             <path d="M12 5v14 M5 12h14"></path>
           </svg>
@@ -1093,6 +1101,21 @@ function goBack() {
 
 .routebtn:hover {
   color: var(--ink);
+}
+
+.betanotice {
+  background: var(--gray-soft);
+  color: var(--gray-ink);
+}
+
+.betanotice p {
+  margin: 6px 0 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.betatitle {
+  font-size: 15px;
 }
 
 .meldenbtn {

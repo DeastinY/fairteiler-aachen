@@ -11,6 +11,9 @@ const en: Messages = {
   'common.noFilterMatch': 'No Fairteiler match the selected filters.',
   'demo.tag': 'DEMO',
   'demo.text': 'Demo version – all reports and numbers are made up. Notifications are off.',
+  'beta.badge': 'Coming soon',
+  'beta.notYet': 'Not included yet (beta)',
+  'beta.note': 'Beta phase: right now only the Fairteiler “UNVERPACKT” is included. The other Fairteiler will follow soon.',
 
   'common.listSeparator': ', ',
 

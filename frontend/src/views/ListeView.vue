@@ -6,6 +6,7 @@ import FairteilerCardSkeleton from '../components/FairteilerCardSkeleton.vue'
 import FilterChips from '../components/FilterChips.vue'
 import OfflineBanner from '../components/OfflineBanner.vue'
 import { fetchFairteilerList } from '../composables/api'
+import { availableFirst, hasUnavailable } from '../lib/beta'
 import { loadListSort, saveListSort } from '../composables/settings'
 import { useFilters } from '../composables/useFilters'
 import { offlineBannerVisible, useOnline } from '../composables/useOnline'
@@ -38,10 +39,10 @@ const sorted = computed(() => {
   if (!items.value) return []
   const filtered = applyFilter(items.value, filter)
   if (sortMode.value === 'distance' && userPos.value) {
-    return sortByDistance(filtered, userPos.value)
+    return availableFirst(sortByDistance(filtered, userPos.value))
   }
-  if (sortMode.value === 'lastReported') return sortByLastReported(filtered)
-  return sortFairteiler(filtered)
+  if (sortMode.value === 'lastReported') return availableFirst(sortByLastReported(filtered))
+  return availableFirst(sortFairteiler(filtered))
 })
 
 const reported = computed(
@@ -125,6 +126,7 @@ onMounted(async () => {
         {{ t('liste.summary', { total: items.length, reported }) }}
       </p>
       <p v-else class="page-sub">{{ t('liste.subtitle') }}</p>
+      <p v-if="hasUnavailable(items)" class="betanote" data-test="beta-note">{{ t('beta.note') }}</p>
       <div class="sortchips" role="group" :aria-label="t('liste.sortAria')">
         <button
           v-for="chip in SORT_CHIPS"
@@ -175,6 +177,16 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.betanote {
+  margin: 10px 0 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--gray-soft);
+  color: var(--gray-ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .sortchips {
   display: flex;
   gap: 8px;

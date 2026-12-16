@@ -11,6 +11,9 @@ const ar: Messages = {
   'common.noFilterMatch': 'لا يوجد Fairteiler يطابق الفلاتر المحددة.',
   'demo.tag': 'عرض تجريبي',
   'demo.text': 'نسخة تجريبية – جميع البلاغات والأرقام وهمية. الإشعارات متوقفة.',
+  'beta.badge': 'قريبًا',
+  'beta.notYet': 'غير متاح بعد (نسخة تجريبية)',
+  'beta.note': 'المرحلة التجريبية: حاليًا يتوفر فقط Fairteiler «UNVERPACKT». ستتبعه نقاط Fairteiler الأخرى قريبًا.',
 
   'common.listSeparator': '، ',
 

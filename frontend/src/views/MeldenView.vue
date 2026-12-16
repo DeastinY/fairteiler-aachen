@@ -12,6 +12,7 @@ import { forgetOwnReport, rememberOwnReport } from '../composables/ownReports'
 import { showToast } from '../composables/useToast'
 import { FOOD_TAGS, tagLabel } from '../lib/labels'
 import type { FairteilerListItem, ReportType } from '../types'
+import { isAvailable } from '../lib/beta'
 
 const route = useRoute()
 const router = useRouter()
@@ -48,7 +49,7 @@ const selected = computed(() =>
 async function load() {
   loadError.value = null
   try {
-    const list = await fetchFairteilerList()
+    const list = (await fetchFairteilerList()).filter(isAvailable)
     fairteiler.value = list
     const fromQuery = Number(route.query.fairteiler)
     const preselected = list.find((f) => f.id === fromQuery)

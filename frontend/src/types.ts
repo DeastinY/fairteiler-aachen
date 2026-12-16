@@ -71,6 +71,8 @@ export interface FairteilerListItem {
   status: FairteilerStatus
   care: FairteilerCare
   activity7d: number[]
+  /** Beta phase: false = not taking part yet (greyed out, no reports). */
+  available?: boolean
 }
 
 export interface Report {

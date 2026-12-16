@@ -11,6 +11,9 @@ const fr: Messages = {
   'common.noFilterMatch': 'Aucun Fairteiler ne correspond aux filtres choisis.',
   'demo.tag': 'DÉMO',
   'demo.text': 'Version de démonstration – tous les signalements et chiffres sont fictifs. Les notifications sont désactivées.',
+  'beta.badge': 'Bientôt',
+  'beta.notYet': 'Pas encore disponible (bêta)',
+  'beta.note': 'Phase bêta : pour l’instant, seul le Fairteiler « UNVERPACKT » est disponible. Les autres Fairteiler suivront bientôt.',
 
   'common.listSeparator': ', ',
 

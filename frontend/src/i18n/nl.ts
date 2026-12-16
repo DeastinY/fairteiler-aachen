@@ -11,6 +11,9 @@ const nl: Messages = {
   'common.noFilterMatch': 'Geen Fairteiler past bij de gekozen filters.',
   'demo.tag': 'DEMO',
   'demo.text': 'Demoversie – alle meldingen en cijfers zijn verzonnen. Meldingen staan uit.',
+  'beta.badge': 'Binnenkort',
+  'beta.notYet': 'Nog niet beschikbaar (bèta)',
+  'beta.note': 'Bètafase: op dit moment doet alleen Fairteiler „UNVERPACKT” mee. De andere Fairteiler volgen binnenkort.',
 
   'common.listSeparator': ', ',
 

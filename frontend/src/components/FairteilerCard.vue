@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { t } from '../i18n'
+import { isAvailable } from '../lib/beta'
 import { openHint } from '../lib/hours'
 import { tagLabels } from '../lib/labels'
 import { formatRelativeTime } from '../lib/relativeTime'
@@ -11,7 +12,10 @@ import StatusBadge from './StatusBadge.vue'
 
 const props = defineProps<{ fairteiler: FairteilerListItem; distanceText?: string | null }>()
 
+const available = computed(() => isAvailable(props.fairteiler))
+
 const timeline = computed(() => {
+  if (!available.value) return t('beta.notYet')
   const { status } = props.fairteiler
   if (!status.lastReportAt) return t('time.none')
   const time = formatRelativeTime(status.lastReportAt)
@@ -21,13 +25,19 @@ const timeline = computed(() => {
 </script>
 
 <template>
-  <RouterLink :to="`/fairteiler/${fairteiler.id}`" class="card listecard">
+  <RouterLink
+    :to="`/fairteiler/${fairteiler.id}`"
+    class="card listecard"
+    :class="{ unavailable: !available }"
+    :data-test="available ? undefined : 'unavailable'"
+  >
     <span class="toprow">
       <span class="disp name">{{ fairteiler.name }}</span>
-      <span class="badges">
+      <span v-if="available" class="badges">
         <CareBadges :care="fairteiler.care" />
         <StatusBadge :state="fairteiler.status.state" />
       </span>
+      <span v-else class="betabadge">{{ t('beta.badge') }}</span>
     </span>
     <span class="street">
       {{ fairteiler.street }} · {{ fairteiler.city }}
@@ -36,7 +46,7 @@ const timeline = computed(() => {
     </span>
     <span class="bottomrow">
       <span class="timeline">{{ timeline }}</span>
-      <span class="chart">
+      <span v-if="available" class="chart">
         <ActivityBars :days="fairteiler.activity7d" />
         <span class="caption">{{ t('liste.chartCaption') }}</span>
       </span>
@@ -45,6 +55,27 @@ const timeline = computed(() => {
 </template>
 
 <style scoped>
+.listecard.unavailable {
+  background: var(--gray-soft);
+  box-shadow: none;
+}
+
+.listecard.unavailable .name,
+.listecard.unavailable .street,
+.listecard.unavailable .timeline {
+  color: var(--muted);
+}
+
+.betabadge {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--gray-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
 .listecard {
   padding: 15px 16px;
   display: flex;

@@ -11,6 +11,9 @@ const uk: Messages = {
   'common.noFilterMatch': 'Жоден Fairteiler не відповідає вибраним фільтрам.',
   'demo.tag': 'ДЕМО',
   'demo.text': 'Демоверсія – усі повідомлення та цифри вигадані. Сповіщення вимкнено.',
+  'beta.badge': 'Незабаром',
+  'beta.notYet': 'Ще не підключено (бета)',
+  'beta.note': 'Бета-версія: зараз підключено лише Fairteiler «UNVERPACKT». Інші Fairteiler з’являться найближчим часом.',
 
   'common.listSeparator': ', ',
 

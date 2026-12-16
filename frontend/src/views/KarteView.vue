@@ -18,6 +18,7 @@ import { tagLabels } from '../lib/labels'
 import { navigationUrl } from '../lib/navigation'
 import { formatRelativeTime } from '../lib/relativeTime'
 import { sortFairteiler } from '../lib/sort'
+import { availableFirst, hasUnavailable, isAvailable, UNAVAILABLE_COLOR } from '../lib/beta'
 import { statusMeta } from '../lib/status'
 import type { Basket, BasketsResponse, FairteilerListItem } from '../types'
 
@@ -72,11 +73,11 @@ const reportedCount = computed(
 const nearest = computed(() => {
   if (userPos.value) {
     const here = userPos.value
-    return [...filtered.value].sort(
-      (a, b) => haversineKm(here, a) - haversineKm(here, b),
+    return availableFirst(
+      [...filtered.value].sort((a, b) => haversineKm(here, a) - haversineKm(here, b)),
     )
   }
-  return sortFairteiler(filtered.value)
+  return availableFirst(sortFairteiler(filtered.value))
 })
 
 const topRows = computed(() => nearest.value.slice(0, 3))
@@ -187,11 +188,12 @@ function pinHtml(color: string, isSelected: boolean): string {
 }
 
 function pinIcon(item: FairteilerListItem, isSelected: boolean): L.DivIcon {
-  const color = statusMeta(item.status.state).dotColor
+  const available = isAvailable(item)
+  const color = available ? statusMeta(item.status.state).dotColor : UNAVAILABLE_COLOR
   // the wrapper div is the ≥44px tap target; the pin sits tip-down inside it
   const size: [number, number] = isSelected ? [48, 56] : [44, 48]
   return L.divIcon({
-    className: `pin-wrap${isSelected ? ' pin-selected' : ''}`,
+    className: `pin-wrap${isSelected ? ' pin-selected' : ''}${available ? '' : ' pin-unavailable'}`,
     html: `<div class="pin-inner">${pinHtml(color, isSelected)}</div>`,
     iconSize: size,
     iconAnchor: [size[0] / 2, size[1] - 2],
@@ -350,7 +352,12 @@ function distanceTo(item: FairteilerListItem): string | null {
   return formatDistance(haversineKm(userPos.value, item))
 }
 
+function dotColor(item: FairteilerListItem): string {
+  return isAvailable(item) ? statusMeta(item.status.state).dotColor : UNAVAILABLE_COLOR
+}
+
 function rowLine(item: FairteilerListItem): string {
+  if (!isAvailable(item)) return t('beta.notYet')
   const meta = statusMeta(item.status.state)
   const parts = [meta.label]
   if (item.status.lastReportAt) {
@@ -569,7 +576,7 @@ function useLocation() {
       <!-- selected fairteiler card -->
       <div v-else-if="selected" class="selcard" data-test="selection-card">
         <div class="selhead">
-          <span class="dot" :style="{ background: statusMeta(selected.status.state).dotColor }"></span>
+          <span class="dot" :style="{ background: dotColor(selected) }"></span>
           <span class="disp selname">{{ selected.name }}</span>
           <button
             type="button"
@@ -615,6 +622,7 @@ function useLocation() {
         <p class="summary">
           {{ t('karte.summary', { reported: reportedCount, total: items.length }) }}
         </p>
+        <p v-if="hasUnavailable(items)" class="geohint" data-test="beta-note">{{ t('beta.note') }}</p>
         <p v-if="geoHint" class="geohint">{{ geoHint }}</p>
 
         <p v-if="basketsEmptyLine" class="geohint" data-test="baskets-empty">
@@ -632,7 +640,7 @@ function useLocation() {
           class="nearrow"
           @click="openDetail(item.id)"
         >
-          <span class="dot" :style="{ background: statusMeta(item.status.state).dotColor }"></span>
+          <span class="dot" :style="{ background: dotColor(item) }"></span>
           <span class="rowbody">
             <span class="rowname">{{ item.name }}</span>
             <span class="rowline">{{ rowLine(item) }}</span>
@@ -684,6 +692,10 @@ function useLocation() {
 }
 
 /* Leaflet pins (divIcon) */
+.map :deep(.pin-unavailable) {
+  opacity: 0.6;
+}
+
 .map :deep(.pin-wrap) {
   background: none;
   border: none;

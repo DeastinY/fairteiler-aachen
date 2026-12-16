@@ -30,6 +30,14 @@ def push_settings_from_env() -> PushSettings | None:
     )
 
 
+def beta_ids_from_env() -> set[int] | None:
+    """FAIRTEILER_BETA_IDS=3465 limits the app to those Fairteiler; unset = all."""
+    raw = os.environ.get("FAIRTEILER_BETA_IDS", "").strip()
+    if not raw:
+        return None
+    return {int(part) for part in raw.split(",") if part.strip()}
+
+
 # keep fetched photos beside the database, outside the repo working tree
 from app import photos as _photos  # noqa: E402
 
@@ -53,6 +61,7 @@ app = create_app(
     session_factory=session_factory,
     push_settings=push_settings_from_env(),
     demo=DEMO,
+    beta_ids=beta_ids_from_env(),
 )
 
 if DEMO:  # a new fake report every few minutes keeps the demo looking used

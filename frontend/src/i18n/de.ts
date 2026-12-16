@@ -15,6 +15,9 @@ const de = {
   'common.noFilterMatch': 'Keine Fairteiler entsprechen den gewählten Filtern.',
   'demo.tag': 'DEMO',
   'demo.text': 'Vorführversion – alle Meldungen und Zahlen sind erfunden. Benachrichtigungen sind aus.',
+  'beta.badge': 'Bald dabei',
+  'beta.notYet': 'Noch nicht dabei (Beta)',
+  'beta.note': 'Beta-Phase: Zurzeit ist nur der Fairteiler „UNVERPACKT“ dabei. Die anderen Fairteiler folgen bald.',
 
   // bottom navigation
   'common.listSeparator': ', ',
